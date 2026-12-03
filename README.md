@@ -1,6 +1,6 @@
 # SigmaOS-omarchy-bluetooth
 
-Bluetooth manager for SigmaOS inspired by Omarchy Linux
+Bluetooth manager for SigmaOS SigmaOS-native component
 
 - **Category:** Drivers & Hardware
 - **Engine:** bluetooth_manager

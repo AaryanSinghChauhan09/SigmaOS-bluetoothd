@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-omarchy-bluetooth — bluetoothctl-style Bluetooth manager.
 //!
 //! Models the local adapter plus discovered/paired devices with a real
