@@ -1,8 +1,8 @@
-// Integration test for SigmaOS-omarchy-bluetooth
+// Integration test for SigmaOS-sigmaos-bluetooth
 // Verifies the crate builds and links as a dependency.
 #![allow(unused_imports)]
 
-use omarchy_bluetooth as _;
+use sigmaos_bluetooth as _;
 
 #[test]
 fn crate_links_and_runs() {

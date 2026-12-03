@@ -1,29 +1,29 @@
-//! SigmaOS-omarchy-bluetooth — bluetoothctl-style CLI.
+//! SigmaOS-sigmaos-bluetooth — bluetoothctl-style CLI.
 //!
 //! Usage:
-//!   omarchy-bluetooth status
-//!   omarchy-bluetooth power on|off
-//!   omarchy-bluetooth discoverable [on|off] [timeout]
-//!   omarchy-bluetooth scan            (seeded demo devices; BlueZ feeds live)
-//!   omarchy-bluetooth devices [--paired]
-//!   omarchy-bluetooth info <mac>
-//!   omarchy-bluetooth pair|bond|connect|disconnect|trust|untrust|remove <mac>
+//!   sigmaos-bluetooth status
+//!   sigmaos-bluetooth power on|off
+//!   sigmaos-bluetooth discoverable [on|off] [timeout]
+//!   sigmaos-bluetooth scan            (seeded demo devices; BlueZ feeds live)
+//!   sigmaos-bluetooth devices [--paired]
+//!   sigmaos-bluetooth info <mac>
+//!   sigmaos-bluetooth pair|bond|connect|disconnect|trust|untrust|remove <mac>
 
-use omarchy_bluetooth::{DeviceKind, OmarchyBluetooth};
+use sigmaos_bluetooth::{DeviceKind, SigmaOSBluetooth};
 use std::process::exit;
 
 fn usage() -> ! {
-    eprintln!("usage: omarchy-bluetooth <status|power|discoverable|scan|devices|info|pair|bond|connect|disconnect|trust|untrust|remove> [args]");
+    eprintln!("usage: sigmaos-bluetooth <status|power|discoverable|scan|devices|info|pair|bond|connect|disconnect|trust|untrust|remove> [args]");
     exit(2);
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() { usage(); }
-    let state = OmarchyBluetooth::state_path();
+    let state = SigmaOSBluetooth::state_path();
     // load persisted paired/bonded devices, then merge fresh demo discoveries
     // (like BlueZ: paired devices persist, discoveries are transient)
-    let mut bt = OmarchyBluetooth::load_from(&state).unwrap_or_else(|_| OmarchyBluetooth::new());
+    let mut bt = SigmaOSBluetooth::load_from(&state).unwrap_or_else(|_| SigmaOSBluetooth::new());
     for (mac, name, kind, rssi) in [
         ("AA:BB:CC:DD:EE:01", "Pixel Buds Pro", DeviceKind::Le, -52),
         ("11:22:33:44:55:66", "MX Keys", DeviceKind::Classic, -68),
@@ -104,8 +104,8 @@ fn main() {
 
     match result {
         Ok(()) => {
-            if let Err(e) = bt.save_to(&state) { eprintln!("omarchy-bluetooth: warn: save: {e}"); }
+            if let Err(e) = bt.save_to(&state) { eprintln!("sigmaos-bluetooth: warn: save: {e}"); }
         }
-        Err(e) => { eprintln!("omarchy-bluetooth: {e}"); exit(1); }
+        Err(e) => { eprintln!("sigmaos-bluetooth: {e}"); exit(1); }
     }
 }

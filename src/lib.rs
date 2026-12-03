@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-omarchy-bluetooth — bluetoothctl-style Bluetooth manager.
+//! SigmaOS-sigmaos-bluetooth — bluetoothctl-style Bluetooth manager.
 //!
 //! Models the local adapter plus discovered/paired devices with a real
 //! state machine (discovered -> paired -> bonded -> connected -> trusted).
@@ -120,12 +120,12 @@ impl Default for Adapter {
     }
 }
 
-pub struct OmarchyBluetooth {
+pub struct SigmaOSBluetooth {
     pub adapter: Adapter,
     devices: BTreeMap<String, BluetoothDevice>,
 }
 
-impl OmarchyBluetooth {
+impl SigmaOSBluetooth {
     pub fn new() -> Self {
         Self { adapter: Adapter::default(), devices: BTreeMap::new() }
     }
@@ -271,7 +271,7 @@ impl OmarchyBluetooth {
     }
 }
 
-impl Default for OmarchyBluetooth {
+impl Default for SigmaOSBluetooth {
     fn default() -> Self { Self::new() }
 }
 
@@ -279,8 +279,8 @@ impl Default for OmarchyBluetooth {
 mod tests {
     use super::*;
 
-    fn mgr() -> OmarchyBluetooth {
-        let mut m = OmarchyBluetooth::new();
+    fn mgr() -> SigmaOSBluetooth {
+        let mut m = SigmaOSBluetooth::new();
         m.discover("AA:BB:CC:DD:EE:01", "Pixel Buds", DeviceKind::Le, -55).unwrap();
         m.discover("11:22:33:44:55:66", "Keyboard", DeviceKind::Classic, -70).unwrap();
         m
@@ -337,12 +337,12 @@ mod tests {
 
     #[test]
     fn errors() {
-        let mut m = OmarchyBluetooth::new();
+        let mut m = SigmaOSBluetooth::new();
         assert!(m.device("XX").is_none());
         assert!(m.pair("NOPE").is_err());
         assert!(m.remove("NOPE").is_err());
         assert!(m.discover("  ", "x", DeviceKind::Le, -40).is_err());
-        let mut m2 = OmarchyBluetooth::new();
+        let mut m2 = SigmaOSBluetooth::new();
         m2.discover("M", "a", DeviceKind::Le, -40).unwrap();
         assert!(m2.discover("M", "b", DeviceKind::Le, -40).is_ok()); // refresh, not dup error
     }
