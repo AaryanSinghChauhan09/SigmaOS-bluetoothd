@@ -1,9 +1,9 @@
 [package]
-name = "SigmaOS-sigmaos-bluetooth"
+name = "SigmaOS-bluetoothd"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS sigmaos-bluetooth component"
+description = "SigmaOS bluetoothd component"
 
 [lib]
 name = "sigmaos_bluetooth"

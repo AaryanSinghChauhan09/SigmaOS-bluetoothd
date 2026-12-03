@@ -1,4 +1,4 @@
-// Integration test for SigmaOS-sigmaos-bluetooth
+// Integration test for SigmaOS-bluetooth
 // Verifies the crate builds and links as a dependency.
 #![allow(unused_imports)]
 

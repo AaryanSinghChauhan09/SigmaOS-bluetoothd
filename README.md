@@ -1,4 +1,4 @@
-# SigmaOS-omarchy-bluetooth
+# SigmaOS-bluetoothd
 
 Bluetooth manager for SigmaOS SigmaOS-native component
 

@@ -1,5 +1,5 @@
 [component]
-name = "SigmaOS-sigmaos-bluetooth"
+name = "SigmaOS-bluetooth"
 tier = 2
 stability = "beta"
 language = "rust"

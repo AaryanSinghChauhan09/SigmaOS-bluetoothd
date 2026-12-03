@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-sigmaos-bluetooth — bluetoothctl-style Bluetooth manager.
+//! SigmaOS-bluetooth — bluetoothctl-style Bluetooth manager.
 //!
 //! Models the local adapter plus discovered/paired devices with a real
 //! state machine (discovered -> paired -> bonded -> connected -> trusted).
@@ -8,7 +8,9 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(
+    serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord,
+)]
 pub enum DeviceKind {
     Classic,
     Le,
@@ -25,7 +27,9 @@ impl fmt::Display for DeviceKind {
     }
 }
 
-#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(
+    serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord,
+)]
 pub enum DeviceState {
     Discovered,
     Paired,
@@ -80,7 +84,11 @@ pub enum BluetoothError {
     DuplicateMac(String),
     NoAdapter,
     NoSuchDevice(String),
-    BadState { mac: String, want: &'static str, got: &'static str },
+    BadState {
+        mac: String,
+        want: &'static str,
+        got: &'static str,
+    },
     AdapterOff,
 }
 
@@ -127,7 +135,10 @@ pub struct SigmaOSBluetooth {
 
 impl SigmaOSBluetooth {
     pub fn new() -> Self {
-        Self { adapter: Adapter::default(), devices: BTreeMap::new() }
+        Self {
+            adapter: Adapter::default(),
+            devices: BTreeMap::new(),
+        }
     }
 
     // ---- adapter ----
@@ -135,7 +146,9 @@ impl SigmaOSBluetooth {
         self.adapter.powered = on;
         if !on {
             for d in self.devices.values_mut() {
-                if d.state == DeviceState::Connected { d.state = DeviceState::Paired; }
+                if d.state == DeviceState::Connected {
+                    d.state = DeviceState::Paired;
+                }
             }
         }
     }
@@ -146,12 +159,25 @@ impl SigmaOSBluetooth {
 
     // ---- discovery ----
     /// Record a device seen during a scan (idempotent; refreshes rssi/state).
-    pub fn discover(&mut self, mac: impl Into<String>, name: impl Into<String>, kind: DeviceKind, rssi: i16) -> Result<(), BluetoothError> {
-        if !self.adapter.powered { return Err(BluetoothError::AdapterOff); }
+    pub fn discover(
+        &mut self,
+        mac: impl Into<String>,
+        name: impl Into<String>,
+        kind: DeviceKind,
+        rssi: i16,
+    ) -> Result<(), BluetoothError> {
+        if !self.adapter.powered {
+            return Err(BluetoothError::AdapterOff);
+        }
         let mac = mac.into();
-        if mac.trim().is_empty() { return Err(BluetoothError::EmptyMac); }
+        if mac.trim().is_empty() {
+            return Err(BluetoothError::EmptyMac);
+        }
         match self.devices.get_mut(&mac) {
-            Some(d) => { d.rssi = rssi; d.name = name.into(); }
+            Some(d) => {
+                d.rssi = rssi;
+                d.name = name.into();
+            }
             None => {
                 let mut d = BluetoothDevice::new(mac.clone(), name, kind);
                 d.rssi = rssi;
@@ -163,19 +189,36 @@ impl SigmaOSBluetooth {
 
     // ---- device ops ----
     fn dev_mut(&mut self, mac: &str) -> Result<&mut BluetoothDevice, BluetoothError> {
-        self.devices.get_mut(mac).ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))
+        self.devices
+            .get_mut(mac)
+            .ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))
     }
-    pub fn device(&self, mac: &str) -> Option<&BluetoothDevice> { self.devices.get(mac) }
-    pub fn devices(&self) -> impl Iterator<Item = &BluetoothDevice> { self.devices.values() }
+    pub fn device(&self, mac: &str) -> Option<&BluetoothDevice> {
+        self.devices.get(mac)
+    }
+    pub fn devices(&self) -> impl Iterator<Item = &BluetoothDevice> {
+        self.devices.values()
+    }
     pub fn paired(&self) -> impl Iterator<Item = &BluetoothDevice> {
-        self.devices.values().filter(|d| matches!(d.state, DeviceState::Paired | DeviceState::Bonded | DeviceState::Connected | DeviceState::Trusted))
+        self.devices.values().filter(|d| {
+            matches!(
+                d.state,
+                DeviceState::Paired
+                    | DeviceState::Bonded
+                    | DeviceState::Connected
+                    | DeviceState::Trusted
+            )
+        })
     }
 
     pub fn pair(&mut self, mac: &str) -> Result<(), BluetoothError> {
         self.require_power()?;
         let d = self.dev_mut(mac)?;
         match d.state {
-            DeviceState::Discovered => { d.state = DeviceState::Paired; Ok(()) }
+            DeviceState::Discovered => {
+                d.state = DeviceState::Paired;
+                Ok(())
+            }
             s if s != DeviceState::Discovered => Ok(()), // already paired+
             _ => unreachable!(),
         }
@@ -185,7 +228,11 @@ impl SigmaOSBluetooth {
         self.require_power()?;
         let d = self.dev_mut(mac)?;
         if d.state == DeviceState::Discovered {
-            return Err(BluetoothError::BadState { mac: mac.into(), want: "bond", got: d.state.label() });
+            return Err(BluetoothError::BadState {
+                mac: mac.into(),
+                want: "bond",
+                got: d.state.label(),
+            });
         }
         d.state = DeviceState::Bonded;
         Ok(())
@@ -195,84 +242,149 @@ impl SigmaOSBluetooth {
         self.require_power()?;
         let d = self.dev_mut(mac)?;
         match d.state {
-            DeviceState::Paired | DeviceState::Bonded | DeviceState::Trusted | DeviceState::Connected => {
-                d.state = DeviceState::Connected; Ok(())
+            DeviceState::Paired
+            | DeviceState::Bonded
+            | DeviceState::Trusted
+            | DeviceState::Connected => {
+                d.state = DeviceState::Connected;
+                Ok(())
             }
-            s => Err(BluetoothError::BadState { mac: mac.into(), want: "connect", got: s.label() }),
+            s => Err(BluetoothError::BadState {
+                mac: mac.into(),
+                want: "connect",
+                got: s.label(),
+            }),
         }
     }
 
     pub fn disconnect(&mut self, mac: &str) -> Result<(), BluetoothError> {
         let d = self.dev_mut(mac)?;
-        if d.state == DeviceState::Connected { d.state = DeviceState::Bonded; Ok(()) }
-        else { Err(BluetoothError::BadState { mac: mac.into(), want: "disconnect", got: d.state.label() }) }
+        if d.state == DeviceState::Connected {
+            d.state = DeviceState::Bonded;
+            Ok(())
+        } else {
+            Err(BluetoothError::BadState {
+                mac: mac.into(),
+                want: "disconnect",
+                got: d.state.label(),
+            })
+        }
     }
 
     pub fn trust(&mut self, mac: &str, on: bool) -> Result<(), BluetoothError> {
         let d = self.dev_mut(mac)?;
         match (on, d.state) {
             (true, DeviceState::Paired | DeviceState::Bonded | DeviceState::Connected) => {
-                d.state = DeviceState::Trusted; Ok(())
+                d.state = DeviceState::Trusted;
+                Ok(())
             }
             (false, DeviceState::Trusted) => {
-                d.state = if d.name.is_empty() { DeviceState::Bonded } else { DeviceState::Bonded }; Ok(())
+                d.state = DeviceState::Bonded;
+                Ok(())
             }
-            (_, s) => Err(BluetoothError::BadState { mac: mac.into(), want: if on { "trust" } else { "untrust" }, got: s.label() }),
+            (_, s) => Err(BluetoothError::BadState {
+                mac: mac.into(),
+                want: if on { "trust" } else { "untrust" },
+                got: s.label(),
+            }),
         }
     }
 
     pub fn remove(&mut self, mac: &str) -> Result<BluetoothDevice, BluetoothError> {
-        self.devices.remove(mac).ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))
+        self.devices
+            .remove(mac)
+            .ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))
     }
 
     fn require_power(&self) -> Result<(), BluetoothError> {
-        if self.adapter.powered { Ok(()) } else { Err(BluetoothError::AdapterOff) }
+        if self.adapter.powered {
+            Ok(())
+        } else {
+            Err(BluetoothError::AdapterOff)
+        }
     }
 
     // ---- reporting ----
     /// Persist adapter + bonded/paired devices to JSON.
     pub fn save_to(&self, path: &std::path::Path) -> Result<(), String> {
         #[derive(serde::Serialize, serde::Deserialize)]
-        struct Disk { adapter: Adapter, devices: Vec<BluetoothDevice> }
+        struct Disk {
+            adapter: Adapter,
+            devices: Vec<BluetoothDevice>,
+        }
         // persist only durable devices (paired/bonded/connected/trusted); transient discoveries are re-scanned
-        let devices: Vec<BluetoothDevice> = self.devices.values()
+        let devices: Vec<BluetoothDevice> = self
+            .devices
+            .values()
             .filter(|d| d.state != DeviceState::Discovered)
-            .cloned().collect();
-        let d = Disk { adapter: self.adapter.clone(), devices };
+            .cloned()
+            .collect();
+        let d = Disk {
+            adapter: self.adapter.clone(),
+            devices,
+        };
         let j = serde_json::to_string_pretty(&d).map_err(|e| e.to_string())?;
-        if let Some(p) = path.parent() { std::fs::create_dir_all(p).map_err(|e| e.to_string())?; }
+        if let Some(p) = path.parent() {
+            std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
+        }
         std::fs::write(path, j).map_err(|e| e.to_string())
     }
 
     pub fn load_from(path: &std::path::Path) -> Result<Self, String> {
         #[derive(serde::Serialize, serde::Deserialize)]
-        struct Disk { adapter: Adapter, devices: Vec<BluetoothDevice> }
+        struct Disk {
+            adapter: Adapter,
+            devices: Vec<BluetoothDevice>,
+        }
         let txt = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
         let d: Disk = serde_json::from_str(&txt).map_err(|e| e.to_string())?;
         let mut devices = BTreeMap::new();
-        for dev in d.devices { devices.insert(dev.mac.clone(), dev); }
-        Ok(Self { adapter: d.adapter, devices })
+        for dev in d.devices {
+            devices.insert(dev.mac.clone(), dev);
+        }
+        Ok(Self {
+            adapter: d.adapter,
+            devices,
+        })
     }
 
     pub fn state_path() -> std::path::PathBuf {
-        if let Ok(p) = std::env::var("SIGMAOS_BT_FILE") { return std::path::PathBuf::from(p); }
+        if let Ok(p) = std::env::var("SIGMAOS_BT_FILE") {
+            return std::path::PathBuf::from(p);
+        }
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         std::path::PathBuf::from(home).join(".local/share/sigmaos/bluetooth.json")
     }
 
     pub fn status_line(&self) -> String {
         let a = &self.adapter;
-        format!("Adapter {} ({}) {} discoverable={}", a.name, a.address,
-            if a.powered { "powered" } else { "off" }, a.discoverable)
+        format!(
+            "Adapter {} ({}) {} discoverable={}",
+            a.name,
+            a.address,
+            if a.powered { "powered" } else { "off" },
+            a.discoverable
+        )
     }
     pub fn device_line(&self, mac: &str) -> Result<String, BluetoothError> {
-        let d = self.device(mac).ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))?;
-        Ok(format!("{} {} {} rssi={} services={}", d.mac, d.display_name(), d.state.label(), d.rssi, d.services.len()))
+        let d = self
+            .device(mac)
+            .ok_or_else(|| BluetoothError::NoSuchDevice(mac.into()))?;
+        Ok(format!(
+            "{} {} {} rssi={} services={}",
+            d.mac,
+            d.display_name(),
+            d.state.label(),
+            d.rssi,
+            d.services.len()
+        ))
     }
 }
 
 impl Default for SigmaOSBluetooth {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 #[cfg(test)]
@@ -281,8 +393,10 @@ mod tests {
 
     fn mgr() -> SigmaOSBluetooth {
         let mut m = SigmaOSBluetooth::new();
-        m.discover("AA:BB:CC:DD:EE:01", "Pixel Buds", DeviceKind::Le, -55).unwrap();
-        m.discover("11:22:33:44:55:66", "Keyboard", DeviceKind::Classic, -70).unwrap();
+        m.discover("AA:BB:CC:DD:EE:01", "Pixel Buds", DeviceKind::Le, -55)
+            .unwrap();
+        m.discover("11:22:33:44:55:66", "Keyboard", DeviceKind::Classic, -70)
+            .unwrap();
         m
     }
 
@@ -297,13 +411,25 @@ mod tests {
     fn pair_bond_connect_trust_flow() {
         let mut m = mgr();
         m.pair("AA:BB:CC:DD:EE:01").unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Paired);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Paired
+        );
         m.bond("AA:BB:CC:DD:EE:01").unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Bonded);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Bonded
+        );
         m.connect("AA:BB:CC:DD:EE:01").unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Connected);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Connected
+        );
         m.trust("AA:BB:CC:DD:EE:01", true).unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Trusted);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Trusted
+        );
         assert_eq!(m.paired().count(), 1);
     }
 
@@ -313,7 +439,10 @@ mod tests {
         m.pair("AA:BB:CC:DD:EE:01").unwrap();
         m.connect("AA:BB:CC:DD:EE:01").unwrap();
         m.disconnect("AA:BB:CC:DD:EE:01").unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Bonded);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Bonded
+        );
     }
 
     #[test]
@@ -330,9 +459,14 @@ mod tests {
         m.pair("AA:BB:CC:DD:EE:01").unwrap();
         m.connect("AA:BB:CC:DD:EE:01").unwrap();
         m.power(false);
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Paired);
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Paired
+        );
         assert!(m.pair("11:22:33:44:55:66").is_err()); // AdapterOff
-        assert!(m.discover("FF:FF:FF:FF:FF:FF", "x", DeviceKind::Le, -40).is_err());
+        assert!(m
+            .discover("FF:FF:FF:FF:FF:FF", "x", DeviceKind::Le, -40)
+            .is_err());
     }
 
     #[test]
@@ -352,13 +486,17 @@ mod tests {
         let mut m = mgr();
         m.remove("AA:BB:CC:DD:EE:01").unwrap();
         assert!(m.device("AA:BB:CC:DD:EE:01").is_none());
-        m.discover("AA:BB:CC:DD:EE:01", "Back", DeviceKind::Le, -50).unwrap();
-        assert_eq!(m.device("AA:BB:CC:DD:EE:01").unwrap().state, DeviceState::Discovered);
+        m.discover("AA:BB:CC:DD:EE:01", "Back", DeviceKind::Le, -50)
+            .unwrap();
+        assert_eq!(
+            m.device("AA:BB:CC:DD:EE:01").unwrap().state,
+            DeviceState::Discovered
+        );
     }
 
     #[test]
     fn status_and_device_line() {
-        let mut m = mgr();
+        let m = mgr();
         assert!(m.status_line().contains("powered"));
         let s = m.device_line("AA:BB:CC:DD:EE:01").unwrap();
         assert!(s.contains("Pixel Buds") && s.contains("discovered"));

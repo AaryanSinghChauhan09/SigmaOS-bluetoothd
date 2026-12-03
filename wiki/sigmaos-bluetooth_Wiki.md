@@ -1,50 +1,50 @@
-# SigmaOS-SigmaOS-omarchy-bluetooth Component Wiki
+# SigmaOS-SigmaOS-bluetoothd Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-omarchy-bluetooth provides Bluetooth device manager for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-SigmaOS-bluetoothd provides Bluetooth device manager for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
 
 ## Principles
 - Single Responsibility
-- SigmaOS-omarchy-bluetooth Abstraction
-- Fail-Fast on SigmaOS-omarchy-bluetooth Initialization Errors
-- Deterministic SigmaOS-omarchy-bluetooth Setup
-- Clear Abstraction Over SigmaOS-omarchy-bluetooth APIs
-- Composition over Inheritance for SigmaOS-omarchy-bluetooth extensions
+- SigmaOS-bluetoothd Abstraction
+- Fail-Fast on SigmaOS-bluetoothd Initialization Errors
+- Deterministic SigmaOS-bluetoothd Setup
+- Clear Abstraction Over SigmaOS-bluetoothd APIs
+- Composition over Inheritance for SigmaOS-bluetoothd extensions
 
 ## Architecture
-SigmaOS-SigmaOS-omarchy-bluetooth follows a SigmaOS-omarchy-bluetooth pattern:
-- **SigmaOS-omarchy-bluetooth Core**: Provides SigmaOS-omarchy-bluetooth support, SigmaOS-omarchy-bluetooth management, and SigmaOS-omarchy-bluetooth tracking
-- **Management**: Supports SigmaOS-omarchy-bluetooth management, SigmaOS-omarchy-bluetooth configuration, and SigmaOS-omarchy-bluetooth lifecycle
-- **Tracking**: Supports SigmaOS-omarchy-bluetooth status, SigmaOS-omarchy-bluetooth tracking, and SigmaOS-omarchy-bluetooth lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-omarchy-bluetooth configurations or unsupported SigmaOS-omarchy-bluetooth types
+SigmaOS-SigmaOS-bluetoothd follows a SigmaOS-bluetoothd pattern:
+- **SigmaOS-bluetoothd Core**: Provides SigmaOS-bluetoothd support, SigmaOS-bluetoothd management, and SigmaOS-bluetoothd tracking
+- **Management**: Supports SigmaOS-bluetoothd management, SigmaOS-bluetoothd configuration, and SigmaOS-bluetoothd lifecycle
+- **Tracking**: Supports SigmaOS-bluetoothd status, SigmaOS-bluetoothd tracking, and SigmaOS-bluetoothd lifecycle
+- **Error Handling**: Fail-fast on invalid SigmaOS-bluetoothd configurations or unsupported SigmaOS-bluetoothd types
 
 ## API
 The component provides the following public APIs:
--  - Manage a SigmaOS-omarchy-bluetooth by given configuration
--  - Register a SigmaOS-omarchy-bluetooth by given name
--  - Get SigmaOS-omarchy-bluetooth status and SigmaOS-omarchy-bluetooth availability
--  - Track SigmaOS-omarchy-bluetooth management and SigmaOS-omarchy-bluetooth tracking
-- Error types for SigmaOS-omarchy-bluetooth failure scenarios or unsupported SigmaOS-omarchy-bluetooth types
+-  - Manage a SigmaOS-bluetoothd by given configuration
+-  - Register a SigmaOS-bluetoothd by given name
+-  - Get SigmaOS-bluetoothd status and SigmaOS-bluetoothd availability
+-  - Track SigmaOS-bluetoothd management and SigmaOS-bluetoothd tracking
+- Error types for SigmaOS-bluetoothd failure scenarios or unsupported SigmaOS-bluetoothd types
 
 ## Test Structure (Arrange-Act-ASSERT)
 All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-omarchy-bluetooth configuration
-2. **Act**: Execute the code under test (SigmaOS-omarchy-bluetooth init, SigmaOS-omarchy-bluetooth management)
-3. **Assert**: Verify the expected SigmaOS-omarchy-bluetooth results
+1. **Arrange**: Set up test environment with specific SigmaOS-bluetoothd configuration
+2. **Act**: Execute the code under test (SigmaOS-bluetoothd init, SigmaOS-bluetoothd management)
+3. **Assert**: Verify the expected SigmaOS-bluetoothd results
 
 Example:
 
 
 ## Development
 - Follows Rust best practices with 
-- SigmaOS-omarchy-bluetooth initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-omarchy-bluetooth failure scenarios
-- Unit tests provided for SigmaOS-omarchy-bluetooth management and configuration
-- Integration tests for full SigmaOS-omarchy-bluetooth system with actual SigmaOS-omarchy-bluetooth integration
+- SigmaOS-bluetoothd initialization is best-effort; gracefully degrades on unsupported configurations
+- Comprehensive error types for all SigmaOS-bluetoothd failure scenarios
+- Unit tests provided for SigmaOS-bluetoothd management and configuration
+- Integration tests for full SigmaOS-bluetoothd system with actual SigmaOS-bluetoothd integration
 
 ## TODO
-- Add support for additional SigmaOS-omarchy-bluetooth types
-- Expand SigmaOS-omarchy-bluetooth capabilities (SigmaOS-omarchy-bluetooth features, SigmaOS-omarchy-bluetooth configurations, SigmaOS-omarchy-bluetooth tracking)
-- Add lifecycle features (SigmaOS-omarchy-bluetooth tracking, SigmaOS-omarchy-bluetooth lifecycle, SigmaOS-omarchy-bluetooth propagation)
-- Create integration tests with actual SigmaOS-omarchy-bluetooth systems and SigmaOS-omarchy-bluetooth integration
-- Implement SigmaOS-omarchy-bluetooth persistence and SigmaOS-omarchy-bluetooth state management
+- Add support for additional SigmaOS-bluetoothd types
+- Expand SigmaOS-bluetoothd capabilities (SigmaOS-bluetoothd features, SigmaOS-bluetoothd configurations, SigmaOS-bluetoothd tracking)
+- Add lifecycle features (SigmaOS-bluetoothd tracking, SigmaOS-bluetoothd lifecycle, SigmaOS-bluetoothd propagation)
+- Create integration tests with actual SigmaOS-bluetoothd systems and SigmaOS-bluetoothd integration
+- Implement SigmaOS-bluetoothd persistence and SigmaOS-bluetoothd state management
