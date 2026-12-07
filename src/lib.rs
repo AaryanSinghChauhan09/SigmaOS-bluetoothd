@@ -352,8 +352,13 @@ impl SigmaOSBluetooth {
         if let Ok(p) = std::env::var("SIGMAOS_BT_FILE") {
             return std::path::PathBuf::from(p);
         }
-        let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-        std::path::PathBuf::from(home).join(".local/share/sigmaos/bluetooth.json")
+        let home = std::env::var("XDG_DATA_HOME").unwrap_or_else(|_| {
+            format!(
+                "{}/.local/share",
+                std::env::var("HOME").unwrap_or_else(|_| "/tmp".into())
+            )
+        });
+        std::path::PathBuf::from(home).join("sigmaos/bluetooth.json")
     }
 
     pub fn status_line(&self) -> String {
