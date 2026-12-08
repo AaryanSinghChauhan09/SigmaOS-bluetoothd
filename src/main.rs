@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-bluetooth — bluetoothctl-style CLI.
 //!
 //! Usage:
