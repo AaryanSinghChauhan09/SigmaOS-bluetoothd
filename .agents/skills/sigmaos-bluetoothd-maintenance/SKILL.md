@@ -1,6 +1,6 @@
 ---
 name: sigmaos-bluetoothd-maintenance
-description: Maintain SigmaOS-bluetoothd (system): Bluetooth device manager
+description: "Maintain SigmaOS-bluetoothd (system): Bluetooth device manager"
 ---
 
 # SigmaOS-bluetoothd Maintenance & Parity Skill
