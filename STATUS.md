@@ -62,3 +62,16 @@ Architectural and reliability patterns inspired by mature open-source components
 1. Harden protocol state machines with strict framing bounds, backpressure, and privilege-separated packet parsing (WireGuard/OpenSSH pattern).
 2. Add fuzzing/property-based tests for malformed wire frames, partial reads, and TLS/key-rotation edge cases.
 3. Integrate telemetry hooks and automated nftables/firewall policy verification.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Implemented`
+- **Next milestone:** BlueZ/D-Bus backend binding for live adapters
+- **Test evidence:** cargo test --offline: 8 lib + 1 integration pass; bluetoothctl-style manager (adapter power, pair/bond/connect/trust state machine) with JSON persistence of bonded devices + working CLI
+- Declared next milestone: BlueZ/D-Bus backend binding for live adapters
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
