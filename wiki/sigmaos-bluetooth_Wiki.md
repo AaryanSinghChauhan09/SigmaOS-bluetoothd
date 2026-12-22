@@ -4,7 +4,7 @@ Bluetooth device manager
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-bluetoothd`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
