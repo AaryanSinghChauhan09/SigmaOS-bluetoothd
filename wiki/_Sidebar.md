@@ -1,6 +1,7 @@
 ## SigmaOS-bluetoothd
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-bluetoothd — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-bluetoothd — Regression Matrix
 - [sigmaos-bluetooth_Wiki](sigmaos-bluetooth_Wiki.md) — SigmaOS-bluetoothd Component Wiki
 - [SIGMAOS-BLUETOOTHD_Wiki](SIGMAOS-BLUETOOTHD_Wiki.md) — SigmaOS-SigmaOS-bluetoothd Component Wiki
